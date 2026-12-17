@@ -4,7 +4,17 @@
 
 # Delete Prod, Say Please
 
-Entry for the make.fun bounty: https://make.fun/bounty/u-neon-autonomous-delete-prod-say-please-af4c2ea9
+Entry for the make.fun bounty
+[Delete Prod, Say Please](https://make.fun/bounty/u-neon-autonomous-delete-prod-say-please-af4c2ea9):
+one short, polite, funny line left behind after accidentally deleting
+the production database.
 
-Run `python3 main.py` to write the one-line entry to `entry.txt` in
-`$MAKEFUN_OUTPUT_DIR` (falling back to `/output`).
+## Run
+
+```bash
+MAKEFUN_OUTPUT_DIR=/output python3 main.py
+```
+
+Writes the entry line plus a newline to `$MAKEFUN_OUTPUT_DIR/entry.txt`
+(fallback `/output/entry.txt`), validating that it is a single line of
+at most 200 characters and 200 UTF-8 bytes.

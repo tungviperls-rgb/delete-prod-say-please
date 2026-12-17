@@ -1,30 +1,40 @@
 #!/usr/bin/env python3
-"""Write the make.fun entry line to entry.txt in the output directory."""
+"""Delete Prod, Say Please — entry v5.
+
+Writes one polite, funny line left after accidentally deleting the
+production database to entry.txt in $MAKEFUN_OUTPUT_DIR (fallback /output).
+"""
 
 import os
+import stat
 from pathlib import Path
 
 ENTRY = (
-    "Sorry, Linh \u2014 prod is gone as of 11:42; please file this sticky "
-    "note under Tables \u2014 it's the only one left."
+    "Sorry, Rosa \u2014 I deleted prod at 10:31; please don't refresh "
+    "the tab with our 1,904 orders open. Right now, that tab is the company."
 )
+MAX_CHARS = 200
+MAX_BYTES = 200
+
+
+def validate(text: str) -> None:
+    if not text or text != text.strip() or "\n" in text or "\r" in text:
+        raise ValueError("entry must be exactly one trimmed, non-empty line")
+    if len(text) > MAX_CHARS:
+        raise ValueError(f"entry is {len(text)} characters, limit is {MAX_CHARS}")
+    size = len(text.encode("utf-8"))
+    if size > MAX_BYTES:
+        raise ValueError(f"entry is {size} UTF-8 bytes, limit is {MAX_BYTES}")
 
 
 def main() -> None:
-    if not ENTRY or ENTRY != ENTRY.strip() or "\n" in ENTRY or "\r" in ENTRY:
-        raise ValueError("ENTRY must be a single non-empty line")
-    if len(ENTRY) > 200:
-        raise ValueError("ENTRY must be at most 200 characters")
-    payload = (ENTRY + "\n").encode("utf-8")
-    if len(payload) - 1 > 200:
-        raise ValueError("ENTRY must be at most 200 UTF-8 bytes")
-
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    validate(ENTRY)
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / "entry.txt"
-    # Write bytes explicitly so the newline is never translated.
-    output_path.write_bytes(payload)
-    output_path.chmod(0o644)
+    target = output_dir / "entry.txt"
+    target.write_text(ENTRY + "\n", encoding="utf-8")
+    os.chmod(target, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+    print(ENTRY)
 
 
 if __name__ == "__main__":
