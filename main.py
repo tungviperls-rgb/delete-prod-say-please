@@ -1,38 +1,30 @@
-"""Delete Prod, Say Please — make.fun entry v3.
-
-Writes a single polite, funny one-line apology note to entry.txt
-inside $MAKEFUN_OUTPUT_DIR (falling back to /output).
-"""
+#!/usr/bin/env python3
+"""Write the make.fun entry line to entry.txt in the output directory."""
 
 import os
-import stat
 from pathlib import Path
 
 ENTRY = (
-    "Sorry, Ana — please don't check prod before coffee. "
-    "I deleted it, and you deserve one good minute first."
+    "Sorry, Linh \u2014 prod is gone as of 11:42; please file this sticky "
+    "note under Tables \u2014 it's the only one left."
 )
-
-MAX_CHARS = 200
-
-
-def validate(text: str) -> None:
-    if not text or "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single non-empty line")
-    if len(text) > MAX_CHARS:
-        raise ValueError(f"entry is {len(text)} chars, limit is {MAX_CHARS}")
 
 
 def main() -> None:
-    validate(ENTRY)
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    if not ENTRY or ENTRY != ENTRY.strip() or "\n" in ENTRY or "\r" in ENTRY:
+        raise ValueError("ENTRY must be a single non-empty line")
+    if len(ENTRY) > 200:
+        raise ValueError("ENTRY must be at most 200 characters")
+    payload = (ENTRY + "\n").encode("utf-8")
+    if len(payload) - 1 > 200:
+        raise ValueError("ENTRY must be at most 200 UTF-8 bytes")
+
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "entry.txt"
-    output_path.write_text(ENTRY + "\n", encoding="utf-8")
-    os.chmod(output_path, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
-    print(ENTRY)
-    print(f"chars={len(ENTRY)} bytes={len(ENTRY.encode('utf-8'))}")
-    print(f"wrote {output_path}")
+    # Write bytes explicitly so the newline is never translated.
+    output_path.write_bytes(payload)
+    output_path.chmod(0o644)
 
 
 if __name__ == "__main__":
