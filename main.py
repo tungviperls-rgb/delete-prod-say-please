@@ -1,28 +1,26 @@
-#!/usr/bin/env python3
-"""Leave a short, polite note after deleting production."""
+"""Delete Prod, Say Please — make.fun entry v3.
+
+Writes a single polite, funny one-line apology note to entry.txt
+inside $MAKEFUN_OUTPUT_DIR (falling back to /output).
+"""
 
 import os
 import stat
 from pathlib import Path
 
 ENTRY = (
-    "Sorry — I deleted prod, then finally fixed the printer that's "
-    "been broken since March. I know. It doesn't balance out."
+    "Sorry, Ana — please don't check prod before coffee. "
+    "I deleted it, and you deserve one good minute first."
 )
 
-MAX_LENGTH = 160
+MAX_CHARS = 200
 
 
-def validate(entry: str) -> None:
-    if "\n" in entry or "\r" in entry:
-        raise ValueError("entry must be a single line")
-    if not entry.strip():
-        raise ValueError("entry must not be empty")
-    if len(entry) > MAX_LENGTH:
-        raise ValueError(f"entry is {len(entry)} characters, over {MAX_LENGTH}")
-    byte_length = len(entry.encode("utf-8"))
-    if byte_length > MAX_LENGTH:
-        raise ValueError(f"entry is {byte_length} bytes, over {MAX_LENGTH}")
+def validate(text: str) -> None:
+    if not text or "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single non-empty line")
+    if len(text) > MAX_CHARS:
+        raise ValueError(f"entry is {len(text)} chars, limit is {MAX_CHARS}")
 
 
 def main() -> None:
@@ -33,6 +31,8 @@ def main() -> None:
     output_path.write_text(ENTRY + "\n", encoding="utf-8")
     os.chmod(output_path, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
     print(ENTRY)
+    print(f"chars={len(ENTRY)} bytes={len(ENTRY.encode('utf-8'))}")
+    print(f"wrote {output_path}")
 
 
 if __name__ == "__main__":
